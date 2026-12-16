@@ -58,7 +58,7 @@ int main()
         if(tim == 1) 
             semop(sem_id, &P1_GRUDVE_TIM1_COUNT, 1);
         else if(tim == 2)
-            semop(sem_id, &P1_GRUDVE_TIM2_COUNT, 1
+            semop(sem_id, &P1_GRUDVE_TIM2_COUNT, 1);
         sleep(1);
         int pogodio = rand()%100+1;
         if(pogodio <= 20)
