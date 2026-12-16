@@ -81,5 +81,5 @@ ipcrm -a                # remove all IPC objects owned by the current user
 
 ## Notes
 
-- Designed for one match per run. Run `./init` again before starting another match.
+- The referee runs matches in a loop: after announcing the result it resets the score and registers six new players for the next match.
 - Tested on Linux.
