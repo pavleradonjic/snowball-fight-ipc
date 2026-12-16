@@ -11,7 +11,7 @@
 #include <sys/wait.h>
 
 
-enum{GRUDVE_TIM1_COUNT, GRUDVE_TIM1_SPACE, GRUDVE_TIM1_MUTEX, GRUDVE_TIM2_COUNT, GRUDVE_TIM2_SPACE, GRUDVE_TIM2_MUTEX, REZULTAT_MUTEX, PRIJAVLJENI_IGRACI};
+enum{GRUDVE_TIM1_COUNT, GRUDVE_TIM1_SPACE, GRUDVE_TIM2_COUNT, GRUDVE_TIM2_SPACE, REZULTAT_MUTEX, PRIJAVLJENI_IGRACI};
 #define SUDIJA_TIP 100
 #define POMOCNIK_TIP 200
 
@@ -42,10 +42,6 @@ int main()
     struct sembuf V1_GRUDVE_TIM1_SPACE = {GRUDVE_TIM1_SPACE, +1, 0};
     struct sembuf P1_GRUDVE_TIM2_COUNT = {GRUDVE_TIM2_COUNT, -1, 0};
     struct sembuf V1_GRUDVE_TIM2_SPACE = {GRUDVE_TIM2_SPACE, +1, 0};
-    // struct sembuf P1_GRUDVE_TIM1_MUTEX = {GRUDVE_TIM1_MUTEX, -1, 0};
-    // struct sembuf P1_GRUDVE_TIM2_MUTEX = {GRUDVE_TIM2_MUTEX, -1, 0};
-    // struct sembuf V1_GRUDVE_TIM1_MUTEX = {GRUDVE_TIM1_MUTEX, +1, 0};
-    // struct sembuf V1_GRUDVE_TIM2_MUTEX = {GRUDVE_TIM2_MUTEX, +1, 0};
     struct sembuf P1_REZULTAT_MUTEX = {REZULTAT_MUTEX, -1, 0};
     struct sembuf V1_REZULTAT_MUTEX = {REZULTAT_MUTEX, +1, 0};
 
@@ -55,17 +51,14 @@ int main()
     msgsnd(msg_id, &poruka, MSG_SIZE, 0);
     msgrcv(msg_id, &poruka, MSG_SIZE, getpid(), 0);
     int tim = poruka.tim;
-    //printf("Igrac %d: Moj tim je tim %d\n", getpid(), tim);
     semop(sem_id, &P1_PRIJAVLJENI_IGRACI, 1);
     srand(time(NULL)^getpid());
     while(1)
     {
         if(tim == 1) 
             semop(sem_id, &P1_GRUDVE_TIM1_COUNT, 1);
-            //nepotrebni mutexi za timove
         else if(tim == 2)
-            semop(sem_id, &P1_GRUDVE_TIM2_COUNT, 1);
-            //nepotrebni mutexi za timove
+            semop(sem_id, &P1_GRUDVE_TIM2_COUNT, 1
         sleep(1);
         int pogodio = rand()%100+1;
         if(pogodio <= 20)
