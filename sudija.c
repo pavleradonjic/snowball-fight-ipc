@@ -11,7 +11,7 @@
 #include <sys/wait.h>
 
 
-enum{GRUDVE_TIM1_COUNT, GRUDVE_TIM1_SPACE, GRUDVE_TIM1_MUTEX, GRUDVE_TIM2_COUNT, GRUDVE_TIM2_SPACE, GRUDVE_TIM2_MUTEX, REZULTAT_MUTEX, PRIJAVLJENI_IGRACI};
+enum{GRUDVE_TIM1_COUNT, GRUDVE_TIM1_SPACE, GRUDVE_TIM2_COUNT, GRUDVE_TIM2_SPACE, REZULTAT_MUTEX, PRIJAVLJENI_IGRACI};
 #define SUDIJA_TIP 100
 #define POMOCNIK_TIP 200
 
@@ -31,16 +31,12 @@ typedef struct Poruka
     struct sembuf P1_REZULTAT_MUTEX = {REZULTAT_MUTEX, -1, 0};
     struct sembuf V1_REZULTAT_MUTEX = {REZULTAT_MUTEX, +1, 0};
 
-//int tim;
+
 int sem_id;
 int *rezultat;
 
 void handler(int sig)
 {
-    //pogresno sam shvatio tekst zadatka, mislio sam da pomocnik treba da menja
-    //rezultat, medjutim to radi sam igrac kada pogodi, gde sam funkcionalnsst
-    //koja je bila podesena na handler samo premestio u telo if-a
-    //kada igrac pogodi
     semop(sem_id, &P1_REZULTAT_MUTEX, 1);
     printf("POMOCNIK:Trenutni rezultat je %d-%d.\n", rezultat[0], rezultat[1]);
     semop(sem_id, &V1_REZULTAT_MUTEX, 1);
@@ -53,8 +49,6 @@ int main()
     key_t key = ftok("./init.c", 1);
     int shm_id = shmget(key, 2 * sizeof(int), IPC_CREAT|0666);
     rezultat = (int *)shmat(shm_id, NULL, 0);
-    //rezultat[0] = 0;  //ostao prekopiran deo koda iz fajla init.c, 
-    //rezultat[0] = 1;  //pa je rezultat uvek stavljan na 0:1
     int msg_id = msgget(key, IPC_CREAT|0666);
     sem_id = semget(key, 8, IPC_CREAT|0666);
 
@@ -94,7 +88,7 @@ int main()
                 poruka.tip = poruka.igrac_pid;
                 msgsnd(msg_id, &poruka, MSG_SIZE, 0);
             }
-            //semop(sem_id, )
+
             semop(sem_id, &V30_GRUDVE_TIM1_COUNT, 1);
             semop(sem_id, &V30_GRUDVE_TIM2_COUNT, 1);
             semop(sem_id, &V6_PRIJAVLJENI_IGRACI, 1);
@@ -109,8 +103,7 @@ int main()
             else
                 printf("Sudija: Nereseno je. Rezultat %d-%d.\n",rezultat[0], rezultat[1]);
             semop(sem_id, &V1_REZULTAT_MUTEX, 1);
-            //za nprimanje novih igraca za sledeu partiju je samo 
-            //falilo anuliranje rezultata
+     
             rezultat[0] = rezultat[1] = 0;
         }
     }
